@@ -31,25 +31,39 @@ export function ScrollChrome() {
 
   useEffect(() => {
     if (prefersReducedMotion) return
-    const isFinePointer = window.matchMedia("(pointer: fine)").matches
-    if (!isFinePointer) return
 
     let rafId = 0
-    const onMouseMove = (event: MouseEvent) => {
+    const updatePointer = (x: number, y: number) => {
       if (rafId) cancelAnimationFrame(rafId)
       rafId = requestAnimationFrame(() => {
-        setPointer({ x: event.clientX, y: event.clientY, visible: true })
+        setPointer({ x, y, visible: true })
       })
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      updatePointer(event.clientX, event.clientY)
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      updatePointer(event.clientX, event.clientY)
+    }
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length > 0) {
+        updatePointer(event.touches[0].clientX, event.touches[0].clientY)
+      }
     }
     const onMouseLeave = () => {
       setPointer((prev) => ({ ...prev, visible: false }))
     }
 
-    window.addEventListener("mousemove", onMouseMove, { passive: true })
+    window.addEventListener("pointermove", onPointerMove, { passive: true })
+    window.addEventListener("pointerdown", onPointerDown, { passive: true })
+    window.addEventListener("touchmove", onTouchMove, { passive: true })
     document.addEventListener("mouseleave", onMouseLeave)
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
-      window.removeEventListener("mousemove", onMouseMove)
+      window.removeEventListener("pointermove", onPointerMove)
+      window.removeEventListener("pointerdown", onPointerDown)
+      window.removeEventListener("touchmove", onTouchMove)
       document.removeEventListener("mouseleave", onMouseLeave)
     }
   }, [prefersReducedMotion])

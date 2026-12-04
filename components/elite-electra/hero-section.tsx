@@ -36,22 +36,29 @@ export function HeroSection() {
         className="pointer-events-none absolute right-0 bottom-0 h-[460px] w-[460px] rounded-full bg-[#00D4FF]/10 blur-[140px]"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-12 items-center gap-2 sm:gap-6 lg:gap-10">
-          {/* Left Side: Editorial Typography */}
-          <div className="col-span-7 flex flex-col items-start lg:col-span-6">
-            {/* Refined Architectural Eyebrow */}
-            <motion.div
-              {...fadeUp(0.05)}
-              className="flex items-center gap-2 text-[9px] font-semibold tracking-[0.16em] text-[#00D4FF] uppercase sm:gap-3 sm:text-[11px] sm:tracking-[0.22em]"
-            >
-              <span aria-hidden="true" className="h-px w-4 shrink-0 bg-[#00D4FF] sm:w-6" />
-              <span>RVS COLLEGE OF ENGINEERING &amp; TECHNOLOGY</span>
-            </motion.div>
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-12 items-start gap-x-1 gap-y-2 sm:gap-x-6 lg:items-center lg:gap-x-10 lg:gap-y-0">
+          {/* 1. Straight Single-Line Eyebrow with RVSCET Logo */}
+          <motion.div
+            {...fadeUp(0.05)}
+            className="col-span-12 mb-1 flex items-center gap-2 whitespace-nowrap text-[8.5px] font-semibold tracking-[0.1em] text-[#00D4FF] uppercase min-[380px]:text-[9.5px] sm:mb-2 sm:gap-3 sm:text-[11px] sm:tracking-[0.2em] lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:mb-4 lg:self-end"
+          >
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-[0_0_14px_rgba(0,212,255,0.22)] ring-1 ring-[#00D4FF]/40 sm:h-8 sm:w-8">
+              <img
+                src="/rvscet-logo.jpg"
+                alt="RVS College of Engineering and Technology Logo"
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <span aria-hidden="true" className="hidden h-px w-4 shrink-0 bg-[#00D4FF] sm:block sm:w-5" />
+            <span>RVS COLLEGE OF ENGINEERING &amp; TECHNOLOGY</span>
+          </motion.div>
 
+          {/* 2. Left Side: Editorial Typography */}
+          <div className="col-span-6 flex flex-col items-start pt-1 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-0">
             <motion.h1
               {...fadeUp(0.1)}
-              className="mt-2.5 font-heading text-[1.65rem] font-bold leading-[1.02] tracking-tight text-[#F4F7FC] sm:mt-5 sm:text-5xl md:text-6xl xl:text-[4.35rem]"
+              className="font-heading text-[1.7rem] font-bold leading-[0.98] tracking-tight text-[#F4F7FC] min-[400px]:text-[1.92rem] sm:text-6xl md:text-[4.25rem] xl:text-[5.25rem]"
             >
               ENGINEERING
               <span className="block bg-gradient-to-r from-[#00D4FF] via-[#80E9FF] to-[#3678FF] bg-clip-text text-transparent">
@@ -61,7 +68,7 @@ export function HeroSection() {
 
             <motion.p
               {...fadeUp(0.18)}
-              className="mt-2.5 max-w-xl text-xs leading-relaxed text-[#9AA9BC] sm:mt-5 sm:text-lg"
+              className="mt-2.5 max-w-xl text-[13.5px] leading-relaxed text-[#9AA9BC] sm:mt-5 sm:text-lg"
             >
               Where curiosity meets circuitry, ideas become innovations, and future engineers
               turn possibilities into reality.
@@ -72,7 +79,7 @@ export function HeroSection() {
               {...fadeUp(0.24)}
               className="mt-3 border-l-2 border-[#00D4FF] pl-2.5 sm:mt-6 sm:pl-3.5"
             >
-              <p className="font-display text-[11px] font-medium tracking-wide text-[#F4F7FC]/95 sm:text-sm">
+              <p className="font-display text-[12.5px] font-medium leading-snug tracking-wide text-[#F4F7FC]/95 sm:text-sm">
                 Empowering Ideas, Energising Innovations.
               </p>
             </motion.div>
@@ -110,20 +117,20 @@ export function HeroSection() {
             </motion.div>
           </div>
 
-          {/* Right Side: Single 3D Spline Robot Instance (Side-by-side on mobile & desktop) */}
+          {/* 3. Right Side: Single 3D Spline Robot Instance (spans both rows on desktop) */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="col-span-5 lg:col-span-6"
+            className="col-span-6 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 lg:self-center"
           >
             <HeroRobot />
           </motion.div>
 
-          {/* Mobile Action Buttons below the side-by-side split */}
+          {/* 4. Mobile Action Buttons below the side-by-side split */}
           <motion.div
             {...fadeUp(0.3)}
-            className="col-span-12 mt-4 flex w-full flex-row items-center gap-2.5 sm:hidden"
+            className="col-span-12 mt-2 flex w-full flex-row items-center gap-2.5 sm:hidden"
           >
             <Link
               href="/about"

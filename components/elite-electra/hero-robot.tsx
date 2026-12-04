@@ -87,21 +87,22 @@ export function HeroRobot() {
 
         if (rect && rect.width > 0 && rect.height > 0) {
           if (width < 640) {
-            const fit = Math.min(rect.width / 290, rect.height / 360)
-            factor = Math.max(0.46, Math.min(0.64, fit))
-            yOffset = 8
+            const fit = Math.min(rect.width / 235, rect.height / 300)
+            factor = Math.max(0.66, Math.min(0.8, fit))
+            yOffset = 18
           } else if (width < 1024) {
-            factor = 0.7
-            yOffset = 10
+            factor = 0.86
+            yOffset = 16
           } else {
-            factor = 0.76
-            yOffset = 10
+            factor = 0.96
+            yOffset = 14
           }
         }
 
         bot.scale.x = base.scale.x * factor
         bot.scale.y = base.scale.y * factor
         bot.scale.z = base.scale.z * factor
+        bot.position.x = base.pos.x
         bot.position.y = base.pos.y + yOffset
       }
 
@@ -217,8 +218,44 @@ export function HeroRobot() {
     }
   }, [applyResponsiveFraming])
 
+  // Forward mobile touch/drag anywhere on the website so the 3D robot tracks touch globally
+  useEffect(() => {
+    let forwarding = false
+    const forwardTouchToRobot = (event: TouchEvent) => {
+      if (forwarding || event.touches.length === 0) return
+      const touch = event.touches[0]
+      const target = splineRef.current?.canvas ?? window
+      forwarding = true
+      try {
+        target.dispatchEvent(
+          new MouseEvent("mousemove", {
+            clientX: touch.clientX,
+            clientY: touch.clientY,
+            bubbles: true,
+          }),
+        )
+      } finally {
+        forwarding = false
+      }
+    }
+
+    window.addEventListener("touchstart", forwardTouchToRobot, { passive: true })
+    window.addEventListener("touchmove", forwardTouchToRobot, { passive: true })
+    return () => {
+      window.removeEventListener("touchstart", forwardTouchToRobot)
+      window.removeEventListener("touchmove", forwardTouchToRobot)
+    }
+  }, [])
+
   const handleLoad = async (splineApp: Application) => {
     splineRef.current = splineApp
+    try {
+      if (typeof splineApp.setGlobalEvents === "function") {
+        splineApp.setGlobalEvents(true)
+      }
+    } catch {
+      // ignore if global events method unavailable
+    }
     applyResponsiveFraming(splineApp)
     classifyOriginalParts(splineApp)
 
@@ -254,7 +291,7 @@ export function HeroRobot() {
   return (
     <div
       ref={stageRef}
-      className="relative mx-auto flex h-[250px] w-full max-w-[620px] items-center justify-center sm:h-[380px] lg:h-[560px] xl:h-[610px]"
+      className="relative mx-auto flex h-[305px] w-full max-w-[680px] items-center justify-center sm:h-[460px] lg:h-[620px] xl:h-[660px]"
     >
       {/* Classy Atmospheric Radial Studio Lighting */}
       <div
@@ -267,24 +304,8 @@ export function HeroRobot() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
       >
-        <div className="h-[150px] w-[150px] rounded-full border border-[#00D4FF]/16 sm:h-[300px] sm:w-[300px] lg:h-[440px] lg:w-[440px]" />
-        <div className="absolute h-[116px] w-[116px] rounded-full border border-dashed border-[#3678FF]/24 sm:h-[240px] sm:w-[240px] lg:h-[360px] lg:w-[360px]" />
-      </div>
-
-      {/* Discreet Studio Telemetry Metadata */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-4 left-5 z-20 hidden items-center gap-2 text-[10px] font-medium tracking-[0.22em] text-[#9AA9BC]/85 uppercase sm:inline-flex"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#00D4FF] shadow-[0_0_8px_#00D4FF]" />
-        Unit EE-01 // Interactive
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-4 right-5 z-20 hidden text-[10px] font-medium tracking-[0.2em] text-[#9AA9BC]/70 uppercase md:block"
-      >
-        Hover to track
+        <div className="h-[172px] w-[172px] rounded-full border border-[#00D4FF]/16 sm:h-[360px] sm:w-[360px] lg:h-[520px] lg:w-[520px]" />
+        <div className="absolute h-[136px] w-[136px] rounded-full border border-dashed border-[#3678FF]/24 sm:h-[290px] sm:w-[290px] lg:h-[430px] lg:w-[430px]" />
       </div>
 
       {/* 3D Robot Canvas Stage */}
