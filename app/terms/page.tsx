@@ -1,81 +1,94 @@
-import { Navbar } from "@/components/ui/navbar"
-import { Button } from "@/components/ui/button"
-import { ArrowLeft } from "lucide-react"
+import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
+import { Navbar } from "@/components/elite-electra/navbar"
+import { Footer } from "@/components/elite-electra/footer"
+import { siteConfig } from "@/lib/data/site-config"
 
-export default function TermsOfService() {
+export const metadata: Metadata = {
+  title: "Terms & Conditions",
+  description:
+    "Terms and Conditions for the Elite Electra website, RVS College of Engineering and Technology, Jamshedpur.",
+}
+
+export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-black">
-      <Navbar />
+    <div className="flex min-h-screen flex-col bg-[#080D18] text-[#F4F7FC]">
+      <Navbar isSubPage />
 
-      <div className="container mx-auto px-4 py-24">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <Link href="/">
-              <Button variant="ghost" className="text-white hover:bg-white/10 mb-4">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Home
-              </Button>
-            </Link>
-            <h1 className="text-4xl font-bold text-white mb-4">Terms of Service</h1>
-            <p className="text-gray-400">Last updated: December 2024</p>
-          </div>
+      <main className="flex-1 pt-28 pb-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/25 bg-[#101827] px-4 py-2 text-sm font-medium text-[#00D4FF] transition-colors hover:border-[#00D4FF] hover:bg-[#141F30]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Home
+          </Link>
 
-          <div className="prose prose-invert max-w-none">
-            <div className="space-y-8 text-gray-300">
+          <div className="mt-8 rounded-3xl border border-[#00D4FF]/15 bg-[#101827] p-6 sm:p-10">
+            <h1 className="font-heading text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+              Terms &amp; Conditions
+            </h1>
+            <p className="mt-2 text-sm text-[#9AA9BC]">
+              {siteConfig.clubName} — {siteConfig.institution}, {siteConfig.location}
+            </p>
+
+            <div className="mt-8 space-y-8 text-sm leading-relaxed text-[#9AA9BC] sm:text-base">
               <section>
-                <h2 className="text-2xl font-bold text-white mb-4">Acceptance of Terms</h2>
-                <p>
-                  By accessing and using our AI services, you accept and agree to be bound by the terms and provision of
-                  this agreement.
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  1. Website Purpose
+                </h2>
+                <p className="mt-3">
+                  This portal serves as the official digital identity of {siteConfig.clubName},
+                  the Electrical and Electronics Engineering student club at{" "}
+                  {siteConfig.institution}. Content published here is intended for academic,
+                  technical, and student community engagement.
                 </p>
               </section>
 
               <section>
-                <h2 className="text-2xl font-bold text-white mb-4">Service Description</h2>
-                <p className="mb-4">
-                  AI Agency provides artificial intelligence solutions including but not limited to:
-                </p>
-                <ul className="list-disc pl-6 space-y-2">
-                  <li>AI chatbot development and deployment</li>
-                  <li>Workflow automation systems</li>
-                  <li>AI integration services</li>
-                  <li>Custom AI solution development</li>
-                </ul>
-              </section>
-
-              <section>
-                <h2 className="text-2xl font-bold text-white mb-4">User Responsibilities</h2>
-                <p className="mb-4">You agree to:</p>
-                <ul className="list-disc pl-6 space-y-2">
-                  <li>Provide accurate and complete information</li>
-                  <li>Use our services in compliance with applicable laws</li>
-                  <li>Not interfere with or disrupt our services</li>
-                  <li>Maintain the confidentiality of your account credentials</li>
-                </ul>
-              </section>
-
-              <section>
-                <h2 className="text-2xl font-bold text-white mb-4">Limitation of Liability</h2>
-                <p>
-                  Our liability for any claims arising from the use of our services shall not exceed the amount paid by
-                  you for the specific service giving rise to the claim.
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  2. Club Activities &amp; Safety
+                </h2>
+                <p className="mt-3">
+                  Participation in laboratory builds, hardware demonstrations, and workshops
+                  requires adherence to departmental safety protocols and faculty supervision
+                  guidelines established by the Department of EEE.
                 </p>
               </section>
 
               <section>
-                <h2 className="text-2xl font-bold text-white mb-4">Contact Information</h2>
-                <p>
-                  For questions about these Terms of Service, contact us at{" "}
-                  <a href="mailto:legal@aiagency.com" className="text-blue-400 hover:text-blue-300">
-                    legal@aiagency.com
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  3. Content &amp; Attribution
+                </h2>
+                <p className="mt-3">
+                  Project templates and event schedules marked as placeholders are provided for
+                  portal structure and are updated as official club initiatives are announced.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  4. Contact
+                </h2>
+                <p className="mt-3">
+                  Questions regarding these terms may be directed to{" "}
+                  <a
+                    href={`mailto:${siteConfig.contact.emailPlaceholder}`}
+                    className="text-[#00D4FF] underline underline-offset-4 hover:text-[#F4F7FC]"
+                  >
+                    {siteConfig.contact.emailPlaceholder}
                   </a>
+                  .
                 </p>
               </section>
             </div>
           </div>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   )
 }

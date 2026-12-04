@@ -1,74 +1,96 @@
-import { Navbar } from "@/components/ui/navbar"
-import { Button } from "@/components/ui/button"
-import { ArrowLeft } from "lucide-react"
+import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
+import { Navbar } from "@/components/elite-electra/navbar"
+import { Footer } from "@/components/elite-electra/footer"
+import { siteConfig } from "@/lib/data/site-config"
 
-export default function PrivacyPolicy() {
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "Privacy Policy for Elite Electra, the Electrical and Electronics Engineering Club at RVS College of Engineering and Technology, Jamshedpur.",
+}
+
+export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-black">
-      <Navbar />
+    <div className="flex min-h-screen flex-col bg-[#080D18] text-[#F4F7FC]">
+      <Navbar isSubPage />
 
-      <div className="container mx-auto px-4 py-24">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <Link href="/">
-              <Button variant="ghost" className="text-white hover:bg-white/10 mb-4">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Home
-              </Button>
-            </Link>
-            <h1 className="text-4xl font-bold text-white mb-4">Privacy Policy</h1>
-            <p className="text-gray-400">Last updated: December 2024</p>
-          </div>
+      <main className="flex-1 pt-28 pb-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/25 bg-[#101827] px-4 py-2 text-sm font-medium text-[#00D4FF] transition-colors hover:border-[#00D4FF] hover:bg-[#141F30]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Home
+          </Link>
 
-          <div className="prose prose-invert max-w-none">
-            <div className="space-y-8 text-gray-300">
+          <div className="mt-8 rounded-3xl border border-[#00D4FF]/15 bg-[#101827] p-6 sm:p-10">
+            <h1 className="font-heading text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+              Privacy Policy
+            </h1>
+            <p className="mt-2 text-sm text-[#9AA9BC]">
+              {siteConfig.clubName} — {siteConfig.institution}, {siteConfig.location}
+            </p>
+
+            <div className="mt-8 space-y-8 text-sm leading-relaxed text-[#9AA9BC] sm:text-base">
               <section>
-                <h2 className="text-2xl font-bold text-white mb-4">Information We Collect</h2>
-                <p className="mb-4">
-                  We collect information you provide directly to us, such as when you create an account, request our
-                  services, or contact us for support.
-                </p>
-                <ul className="list-disc pl-6 space-y-2">
-                  <li>Contact information (name, email, phone number)</li>
-                  <li>Business information and requirements</li>
-                  <li>Communication preferences</li>
-                  <li>Usage data and analytics</li>
-                </ul>
-              </section>
-
-              <section>
-                <h2 className="text-2xl font-bold text-white mb-4">How We Use Your Information</h2>
-                <p className="mb-4">We use the information we collect to:</p>
-                <ul className="list-disc pl-6 space-y-2">
-                  <li>Provide and improve our AI services</li>
-                  <li>Communicate with you about our services</li>
-                  <li>Analyze usage patterns and optimize performance</li>
-                  <li>Comply with legal obligations</li>
-                </ul>
-              </section>
-
-              <section>
-                <h2 className="text-2xl font-bold text-white mb-4">Data Security</h2>
-                <p>
-                  We implement appropriate technical and organizational measures to protect your personal information
-                  against unauthorized access, alteration, disclosure, or destruction.
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  1. Information Collected
+                </h2>
+                <p className="mt-3">
+                  When you submit an inquiry or membership interest through the Elite Electra
+                  website, we only request the details you voluntarily provide—such as your
+                  name, email address, subject, and message.
                 </p>
               </section>
 
               <section>
-                <h2 className="text-2xl font-bold text-white mb-4">Contact Us</h2>
-                <p>
-                  If you have any questions about this Privacy Policy, please contact us at{" "}
-                  <a href="mailto:privacy@aiagency.com" className="text-blue-400 hover:text-blue-300">
-                    privacy@aiagency.com
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  2. Purpose of Information
+                </h2>
+                <p className="mt-3">
+                  Information submitted to {siteConfig.clubName} is used solely for student
+                  club communication, workshop or event coordination, technical project
+                  collaboration, and membership onboarding within the Department of
+                  Electrical and Electronics Engineering.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  3. Data Sharing &amp; Storage
+                </h2>
+                <p className="mt-3">
+                  Elite Electra does not sell, rent, or trade student contact details with
+                  third parties. Access is restricted to authorized student coordinators and
+                  faculty advisors at {siteConfig.institution}.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="font-heading text-xl font-bold text-[#F4F7FC]">
+                  4. Contact
+                </h2>
+                <p className="mt-3">
+                  For questions or deletion requests regarding club communications, reach out
+                  via{" "}
+                  <a
+                    href={`mailto:${siteConfig.contact.emailPlaceholder}`}
+                    className="text-[#00D4FF] underline underline-offset-4 hover:text-[#F4F7FC]"
+                  >
+                    {siteConfig.contact.emailPlaceholder}
                   </a>
+                  .
                 </p>
               </section>
             </div>
           </div>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   )
 }
