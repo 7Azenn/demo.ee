@@ -1,14 +1,12 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, ExternalLink, Zap } from "lucide-react"
 import { siteConfig } from "@/lib/data/site-config"
 import { navigateToContactWithSubject } from "./navbar"
 
 export function JoinSection() {
   const router = useRouter()
-  const prefersReducedMotion = useReducedMotion()
 
   const handleBecomeMember = () => {
     if (siteConfig.membershipRegistrationUrl) {
@@ -26,17 +24,11 @@ export function JoinSection() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[380px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(0,212,255,0.16)_0%,rgba(54,120,255,0.08)_50%,transparent_75%)] blur-2xl"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[440px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.16)_0%,rgba(54,120,255,0.08)_45%,transparent_72%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-3xl border border-[#00D4FF]/30 bg-[#101827]/90 p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-md sm:p-12 lg:p-16"
-        >
+        <div className="relative overflow-hidden rounded-3xl border border-[#00D4FF]/30 bg-[#101827]/95 p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,0.45)] sm:p-12 lg:p-16">
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#00D4FF]/30 bg-[#141F30] px-4 py-1.5 text-xs font-semibold tracking-[0.18em] text-[#00D4FF] uppercase">
             <Zap className="h-3.5 w-3.5" />
             Join Elite Electra
@@ -73,7 +65,7 @@ export function JoinSection() {
               form URL in <code className="text-[#00D4FF]">lib/data/site-config.ts</code>.
             </p>
           )}
-        </motion.div>
+        </div>
       </div>
     </section>
   )

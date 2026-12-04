@@ -1,23 +1,33 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
-import { Navbar } from "@/components/elite-electra/navbar"
-import { Footer } from "@/components/elite-electra/footer"
+import { PageShell } from "@/components/elite-electra/page-shell"
 import { siteConfig } from "@/lib/data/site-config"
+import { buildPageMetadata, getBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
     "Privacy Policy for Elite Electra, the Electrical and Electronics Engineering Club at RVS College of Engineering and Technology, Jamshedpur.",
-}
+  path: "/privacy",
+})
 
 export default function PrivacyPolicyPage() {
-  return (
-    <div className="flex min-h-screen flex-col bg-[#080D18] text-[#F4F7FC]">
-      <Navbar isSubPage />
+  const breadcrumbJsonLd = serializeJsonLd(
+    getBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Privacy Policy", path: "/privacy" },
+    ]),
+  )
 
-      <main className="flex-1 pt-28 pb-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+  return (
+    <PageShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }}
+      />
+      <div className="pt-28 pb-20">
+        <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
             className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/25 bg-[#101827] px-4 py-2 text-sm font-medium text-[#00D4FF] transition-colors hover:border-[#00D4FF] hover:bg-[#141F30]"
@@ -77,10 +87,10 @@ export default function PrivacyPolicyPage() {
                   For questions or deletion requests regarding club communications, reach out
                   via{" "}
                   <a
-                    href={`mailto:${siteConfig.contact.emailPlaceholder}`}
+                    href={`mailto:${siteConfig.contact.email}`}
                     className="text-[#00D4FF] underline underline-offset-4 hover:text-[#F4F7FC]"
                   >
-                    {siteConfig.contact.emailPlaceholder}
+                    {siteConfig.contact.email}
                   </a>
                   .
                 </p>
@@ -88,9 +98,7 @@ export default function PrivacyPolicyPage() {
             </div>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </PageShell>
   )
 }

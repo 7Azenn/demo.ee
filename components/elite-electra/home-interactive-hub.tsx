@@ -1,9 +1,9 @@
 "use client"
 
+import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { motion, useReducedMotion } from "framer-motion"
 import {
   ArrowRight,
   ArrowUpRight,
@@ -65,12 +65,7 @@ const quickDestinations = [
 
 export function HomeInteractiveHub() {
   const router = useRouter()
-  const prefersReducedMotion = useReducedMotion()
   const [selectedDomainId, setSelectedDomainId] = useState(technicalDomains[0].id)
-
-  const activeDomain =
-    technicalDomains.find((item) => item.id === selectedDomainId) ?? technicalDomains[0]
-  const ActiveIcon = domainIcons[activeDomain.icon]
 
   const handleJoin = () => {
     if (siteConfig.membershipRegistrationUrl) {
@@ -78,6 +73,25 @@ export function HomeInteractiveHub() {
       return
     }
     navigateToContactWithSubject("Club Membership Inquiry", router)
+  }
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex = -1
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % technicalDomains.length
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + technicalDomains.length) % technicalDomains.length
+    } else if (event.key === "Home") {
+      nextIndex = 0
+    } else if (event.key === "End") {
+      nextIndex = technicalDomains.length - 1
+    }
+    if (nextIndex >= 0) {
+      event.preventDefault()
+      const nextDomain = technicalDomains[nextIndex]
+      setSelectedDomainId(nextDomain.id)
+      document.getElementById(`domain-tab-${nextDomain.id}`)?.focus()
+    }
   }
 
   return (
@@ -92,13 +106,7 @@ export function HomeInteractiveHub() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Interactive Domain Explorer */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.45 }}
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#101827]/85 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-md sm:p-8"
-        >
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#101827]/90 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.45)] sm:p-8">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#00D4FF]/55 to-transparent"
@@ -129,17 +137,21 @@ export function HomeInteractiveHub() {
             aria-label="Engineering Domains"
             className="mt-6 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
           >
-            {technicalDomains.map((domain) => {
+            {technicalDomains.map((domain, index) => {
               const Icon = domainIcons[domain.icon]
-              const isSelected = domain.id === activeDomain.id
+              const isSelected = domain.id === selectedDomainId
               return (
                 <button
                   key={domain.id}
+                  id={`domain-tab-${domain.id}`}
                   role="tab"
                   type="button"
                   aria-selected={isSelected}
+                  aria-controls={`domain-panel-${domain.id}`}
+                  tabIndex={isSelected ? 0 : -1}
                   onClick={() => setSelectedDomainId(domain.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors duration-200 sm:text-sm ${
                     isSelected
                       ? "border-[#00D4FF] bg-[#00D4FF]/15 text-[#F4F7FC] shadow-[0_0_18px_rgba(0,212,255,0.2)]"
                       : "border-white/10 bg-[#080D18]/70 text-[#9AA9BC] hover:border-[#00D4FF]/40 hover:text-[#F4F7FC]"
@@ -156,94 +168,93 @@ export function HomeInteractiveHub() {
             })}
           </div>
 
-          {/* Active Domain Live Preview Card */}
-          <motion.div
-            key={activeDomain.id}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            role="tabpanel"
-            className="mt-5 grid gap-5 rounded-2xl border border-[#00D4FF]/20 bg-[#141F30]/90 p-5 sm:grid-cols-12 sm:items-center sm:p-6"
-          >
-            <div className="flex items-start gap-4 sm:col-span-8">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#00D4FF]/40 bg-[#080D18] text-[#00D4FF] shadow-[0_0_20px_rgba(0,212,255,0.18)]">
-                <ActiveIcon className="h-6 w-6" />
-              </div>
-              <div>
-                <span className="font-mono text-[11px] tracking-widest text-[#00D4FF]">
-                  {activeDomain.code}
-                </span>
-                <h3 className="mt-0.5 font-heading text-xl font-bold text-[#F4F7FC]">
-                  {activeDomain.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#9AA9BC]">
-                  {activeDomain.description}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 sm:col-span-4 sm:justify-end">
-              {activeDomain.focusAreas.map((area) => (
-                <span
-                  key={area}
-                  className="rounded-lg border border-[#3678FF]/30 bg-[#080D18] px-2.5 py-1 text-xs font-medium text-[#F4F7FC]/90"
+          {/* All 6 Domain Tabpanels rendered in SSR DOM for SEO & Accessibility */}
+          <div className="mt-5">
+            {technicalDomains.map((domain) => {
+              const Icon = domainIcons[domain.icon]
+              const isSelected = domain.id === selectedDomainId
+              return (
+                <div
+                  key={domain.id}
+                  id={`domain-panel-${domain.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`domain-tab-${domain.id}`}
+                  hidden={!isSelected}
+                  className={
+                    isSelected
+                      ? "grid gap-5 rounded-2xl border border-[#00D4FF]/20 bg-[#141F30]/90 p-5 sm:grid-cols-12 sm:items-center sm:p-6"
+                      : "hidden"
+                  }
                 >
-                  {area}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </motion.div>
+                  <div className="flex items-start gap-4 sm:col-span-8">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#00D4FF]/40 bg-[#080D18] text-[#00D4FF] shadow-[0_0_20px_rgba(0,212,255,0.18)]">
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <span className="font-mono text-[11px] tracking-widest text-[#00D4FF]">
+                        {domain.code}
+                      </span>
+                      <h3 className="mt-0.5 font-heading text-xl font-bold text-[#F4F7FC]">
+                        {domain.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#9AA9BC]">
+                        {domain.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 sm:col-span-4 sm:justify-end">
+                    {domain.focusAreas.map((area) => (
+                      <span
+                        key={area}
+                        className="rounded-lg border border-[#3678FF]/30 bg-[#080D18] px-2.5 py-1 text-xs font-medium text-[#F4F7FC]/90"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
 
         {/* Minimal Bento Navigation Cards */}
+        <h2 className="sr-only">Explore Elite Electra</h2>
         <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4">
-          {quickDestinations.map((item, index) => {
+          {quickDestinations.map((item) => {
             const Icon = item.icon
             return (
-              <motion.div
+              <Link
                 key={item.href}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+                href={item.href}
+                className="group flex h-full flex-col justify-between rounded-2xl border border-[#00D4FF]/15 bg-[#101827] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#00D4FF]/55 hover:bg-[#141F30] hover:shadow-[0_12px_32px_rgba(0,212,255,0.12)]"
               >
-                <Link
-                  href={item.href}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-[#00D4FF]/15 bg-[#101827] p-5 transition-all duration-300 hover:border-[#00D4FF]/55 hover:bg-[#141F30] hover:shadow-[0_12px_32px_rgba(0,212,255,0.12)]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D4FF]/30 bg-[#080D18] text-[#00D4FF] transition-transform duration-300 group-hover:scale-105">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <ArrowUpRight className="h-4 w-4 text-[#9AA9BC] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#00D4FF]" />
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D4FF]/30 bg-[#080D18] text-[#00D4FF] transition-transform duration-200 group-hover:scale-105">
+                      <Icon className="h-5 w-5" />
                     </div>
-
-                    <p className="mt-4 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#00D4FF] uppercase">
-                      {item.eyebrow}
-                    </p>
-                    <h3 className="mt-1 font-heading text-lg font-bold text-[#F4F7FC] transition-colors group-hover:text-[#00D4FF]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#9AA9BC] sm:text-sm">
-                      {item.description}
-                    </p>
+                    <ArrowUpRight className="h-4 w-4 text-[#9AA9BC] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#00D4FF]" />
                   </div>
-                </Link>
-              </motion.div>
+
+                  <p className="mt-4 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#00D4FF] uppercase">
+                    {item.eyebrow}
+                  </p>
+                  <h3 className="mt-1 font-heading text-lg font-bold text-[#F4F7FC] transition-colors group-hover:text-[#00D4FF]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#9AA9BC] sm:text-sm">
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
             )
           })}
         </div>
 
         {/* Compact Modern Join / Connect Bar */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.45 }}
-          className="relative mt-6 flex flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl border border-white/10 bg-[#101827]/90 p-6 sm:mt-8 sm:flex-row sm:items-center sm:p-8"
-        >
+        <div className="relative mt-6 flex flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl border border-white/10 bg-[#101827]/90 p-6 sm:mt-8 sm:flex-row sm:items-center sm:p-8">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#00D4FF]/50 to-transparent"
@@ -273,7 +284,7 @@ export function HomeInteractiveHub() {
               Contact Us
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

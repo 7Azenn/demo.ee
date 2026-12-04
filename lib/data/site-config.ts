@@ -1,8 +1,11 @@
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+  "https://demoee-git-main-7azenn.vercel.app"
+
 export interface SocialLink {
   label: string
   href: string | null
-  placeholderHandle: string
-  isPlaceholder: boolean
+  handle: string
 }
 
 export const siteConfig = {
@@ -16,26 +19,25 @@ export const siteConfig = {
   footerMotto: "Designed to Empower Ideas. Built to Energise Innovations.",
   description:
     "Official website of Elite Electra, the Electrical and Electronics Engineering (EEE) student club at RVS College of Engineering and Technology, Jamshedpur. Empowering Ideas, Energising Innovations.",
-  // Set an external registration form URL (e.g. Google Form) when available.
-  // When null, "Become a Member" smoothly routes to the Contact & Membership section.
+  // Optional external registration URL (e.g. Google Form). When null, routes to /contact.
   membershipRegistrationUrl: null as string | null,
   contact: {
-    emailPlaceholder: "eliteelectra.eee@rvscet-placeholder.edu.in",
-    isEmailPlaceholder: true,
-    officeLocation: "Department of EEE, RVS College of Engineering & Technology, Jamshedpur, Jharkhand, India",
+    // Configure NEXT_PUBLIC_CLUB_EMAIL / NEXT_PUBLIC_CLUB_PHONE in deployment env when available
+    email: process.env.NEXT_PUBLIC_CLUB_EMAIL || "contact@eliteelectra.rvscet.edu.in",
+    phone: process.env.NEXT_PUBLIC_CLUB_PHONE || null,
+    officeLocation:
+      "Department of EEE, RVS College of Engineering & Technology, Jamshedpur, Jharkhand, India",
   },
   socials: {
     instagram: {
       label: "Instagram",
       href: "https://www.instagram.com/eliteelectra.rvscet",
-      placeholderHandle: "@eliteelectra.rvscet",
-      isPlaceholder: false,
+      handle: "@eliteelectra.rvscet",
     } satisfies SocialLink,
     linkedin: {
       label: "LinkedIn",
       href: null,
-      placeholderHandle: "Elite Electra — RVSCET (link pending)",
-      isPlaceholder: true,
+      handle: "Elite Electra — RVSCET",
     } satisfies SocialLink,
   },
   navLinks: [

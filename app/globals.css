@@ -79,7 +79,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     background-color: #080d18;
     color: #f4f7fc;
     overflow-x: clip;
@@ -143,8 +142,22 @@
   mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 84%, transparent 100%);
 }
 
+@keyframes orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-slow 72s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .animate-orbit-slow {
+    animation: none;
   }
 }

@@ -1,7 +1,12 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
+import Script from "next/script"
 import { Space_Grotesk, Inter, Sora } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { MotionProvider } from "@/components/elite-electra/motion-primitives"
+import { CornerWatermark } from "@/components/elite-electra/corner-watermark"
+import { SITE_URL, siteConfig } from "@/lib/data/site-config"
+import { getOrganizationJsonLd, serializeJsonLd } from "@/lib/seo"
 import "./globals.css"
 
 const spaceGrotesk = Space_Grotesk({
@@ -25,18 +30,28 @@ const sora = Sora({
   display: "swap",
 })
 
+const rawGaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()
+const GA_MEASUREMENT_ID =
+  rawGaId && /^G-[A-Z0-9]+$/i.test(rawGaId) ? rawGaId : null
+
+const GOOGLE_SITE_VERIFICATION =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined
+
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: "#080D18",
   colorScheme: "dark",
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "ELITE ELECTRA | Electrical & Electronics Engineering Club — RVSCET Jamshedpur",
     template: "%s | ELITE ELECTRA",
   },
-  description:
-    "Official website of Elite Electra, the Electrical and Electronics Engineering (EEE) student club at RVS College of Engineering and Technology, Jamshedpur. Empowering Ideas, Energising Innovations.",
+  description: siteConfig.description,
+  applicationName: siteConfig.clubName,
   keywords: [
     "Elite Electra",
     "RVS College of Engineering and Technology",
@@ -48,12 +63,33 @@ export const metadata: Metadata = {
     "IoT",
     "Renewable Energy",
     "Circuit Design",
+    "PCB Design",
   ],
   authors: [{ name: "ELITE ELECTRA — Dept. of EEE, RVSCET Jamshedpur" }],
+  creator: siteConfig.clubName,
+  publisher: `${siteConfig.clubName} — ${siteConfig.institution}`,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  verification: GOOGLE_SITE_VERIFICATION
+    ? { google: GOOGLE_SITE_VERIFICATION }
+    : undefined,
   openGraph: {
     type: "website",
     locale: "en_IN",
-    siteName: "ELITE ELECTRA",
+    url: SITE_URL,
+    siteName: siteConfig.clubName,
     title: "ELITE ELECTRA — Empowering Ideas, Energising Innovations.",
     description:
       "Electrical & Electronics Engineering Club at RVS College of Engineering and Technology, Jamshedpur, Jharkhand, India.",
@@ -69,6 +105,7 @@ export const metadata: Metadata = {
     shortcut: "/icon.svg",
     apple: "/icon.svg",
   },
+  manifest: "/manifest.webmanifest",
 }
 
 export default function RootLayout({
@@ -76,14 +113,39 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const organizationJsonLd = serializeJsonLd(getOrganizationJsonLd())
+
   return (
     <html
       lang="en"
       className={`dark ${spaceGrotesk.variable} ${inter.variable} ${sora.variable}`}
     >
+      <head>
+        <link rel="preconnect" href="https://prod.spline.design" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://prod.spline.design" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: organizationJsonLd }}
+        />
+      </head>
       <body className="min-h-screen bg-[#080D18] text-[#F4F7FC] font-sans antialiased">
-        {children}
-        {process.env.NODE_ENV === "production" && <Analytics />}
+        <MotionProvider>{children}</MotionProvider>
+        <CornerWatermark />
+        {process.env.VERCEL === "1" && <Analytics />}
+        {GA_MEASUREMENT_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_MEASUREMENT_ID}');`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   )

@@ -1,6 +1,3 @@
-"use client"
-
-import { motion, useReducedMotion } from "framer-motion"
 import {
   Bot,
   BrainCircuit,
@@ -24,8 +21,6 @@ const domainIcons: Record<DomainIconKey, LucideIcon> = {
 export function DomainsSection({
   showFocusChipsOnMobile = false,
 }: { showFocusChipsOnMobile?: boolean } = {}) {
-  const prefersReducedMotion = useReducedMotion()
-
   return (
     <section id="domains" className="relative bg-[#080D18] py-12 sm:py-24 lg:py-28">
       <div
@@ -49,21 +44,16 @@ export function DomainsSection({
         </div>
 
         <div className="mt-7 grid gap-2.5 sm:mt-14 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          {technicalDomains.map((domain, index) => {
+          {technicalDomains.map((domain) => {
             const Icon = domainIcons[domain.icon]
             return (
-              <motion.article
+              <article
                 key={domain.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-                className="group relative flex h-full flex-col justify-between rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] p-3.5 transition-all duration-300 hover:border-[#00D4FF]/60 hover:shadow-[0_12px_36px_rgba(0,212,255,0.14)] sm:p-6"
+                className="group relative flex h-full flex-col justify-between rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] p-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[#00D4FF]/60 hover:shadow-[0_12px_36px_rgba(0,212,255,0.14)] sm:p-6"
               >
                 <div className="flex items-start gap-3.5 sm:block">
                   <div className="flex shrink-0 items-center justify-between sm:w-full">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D4FF]/30 bg-[#080D18] text-[#00D4FF] transition-all duration-300 group-hover:scale-105 group-hover:border-[#00D4FF] group-hover:shadow-[0_0_18px_rgba(0,212,255,0.3)] sm:h-12 sm:w-12">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D4FF]/30 bg-[#080D18] text-[#00D4FF] transition-all duration-200 group-hover:scale-105 group-hover:border-[#00D4FF] group-hover:shadow-[0_0_18px_rgba(0,212,255,0.3)] sm:h-12 sm:w-12">
                       <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                     </div>
                     <span className="hidden font-mono text-[11px] font-medium tracking-widest text-[#9AA9BC]/80 sm:inline">
@@ -96,7 +86,7 @@ export function DomainsSection({
                     </span>
                   ))}
                 </div>
-              </motion.article>
+              </article>
             )
           })}
         </div>

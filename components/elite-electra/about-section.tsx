@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion"
 import { BookOpenCheck, Cpu, Lightbulb, Wrench } from "lucide-react"
+import { EASE_GENTLE, VIEWPORT_ONCE } from "./motion-primitives"
 
 const pillars = [
   {
@@ -43,13 +44,7 @@ export function AboutSection() {
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-12">
           {/* Left narrative + Technical schematic badge */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-5"
-          >
+          <div className="lg:col-span-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00D4FF]/25 bg-[#141F30] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-[#00D4FF] uppercase">
               About Elite Electra
             </span>
@@ -84,13 +79,17 @@ export function AboutSection() {
                 className="mt-4 w-full"
                 aria-hidden="true"
               >
-                <path
+                <motion.path
                   d="M12 48H68L86 24H142L160 48H218L236 72H292L310 48H408"
                   stroke="#00D4FF"
-                  strokeOpacity="0.55"
+                  strokeOpacity="0.6"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{ duration: 1.1, ease: EASE_GENTLE }}
                 />
                 <path
                   d="M12 72H112L130 48H188"
@@ -121,20 +120,16 @@ export function AboutSection() {
                 ))}
               </svg>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right 3 Feature Cards: 01 LEARN, 02 BUILD, 03 INNOVATE */}
           <div className="grid gap-3.5 sm:grid-cols-1 sm:gap-5 lg:col-span-7">
-            {pillars.map((pillar, index) => {
+            {pillars.map((pillar) => {
               const Icon = pillar.icon
               return (
-                <motion.div
+                <div
                   key={pillar.number}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.05 }}
-                  transition={{ duration: 0.45, delay: index * 0.08 }}
-                  className="group relative overflow-hidden rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] p-4 transition-all duration-300 hover:border-[#00D4FF]/50 hover:shadow-[0_0_28px_rgba(0,212,255,0.12)] sm:p-7"
+                  className="group relative overflow-hidden rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] p-4 transition-all duration-200 hover:border-[#00D4FF]/50 hover:shadow-[0_0_28px_rgba(0,212,255,0.12)] sm:p-7"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex items-start gap-4">
@@ -158,7 +153,7 @@ export function AboutSection() {
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )
             })}
           </div>

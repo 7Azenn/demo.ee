@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { motion, useReducedMotion } from "framer-motion"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, ExternalLink, Info, Layers, X } from "lucide-react"
 import {
   clubProjects,
@@ -11,6 +11,7 @@ import {
   type ProjectCategory,
 } from "@/lib/data/projects"
 import { navigateToContactWithSubject } from "./navbar"
+import { EASE_GENTLE } from "./motion-primitives"
 
 function ProjectBlueprintVisual({
   code,
@@ -81,6 +82,25 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
 
   const visibleProjects = showAll ? filtered : filtered.slice(0, 3)
 
+  useEffect(() => {
+    if (!activeProject) return
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveProject(null)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [activeProject])
+
   const handleCollaborate = (projectName: string) => {
     setActiveProject(null)
     navigateToContactWithSubject(`Project Collaboration: ${projectName}`, router)
@@ -91,7 +111,7 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
       id="projects"
       className="relative border-t border-white/5 bg-[#101827] py-12 sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00D4FF]/25 bg-[#141F30] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#00D4FF] uppercase">
@@ -110,9 +130,8 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
           <div className="hidden items-start gap-2.5 rounded-xl border border-[#3678FF]/30 bg-[#080D18]/80 px-4 py-3 text-xs text-[#9AA9BC] max-w-md sm:inline-flex">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#00D4FF]" />
             <span>
-              Entries below are <strong className="text-[#F4F7FC]">sample project templates</strong>{" "}
-              ready to be populated with verified Elite Electra student builds in{" "}
-              <code className="text-[#00D4FF]">lib/data/projects.ts</code>.
+              Illustrative <strong className="text-[#F4F7FC]">concept architectures</strong>{" "}
+              representing Elite Electra&apos;s core hardware, power, and robotics build tracks.
             </span>
           </div>
         </div>
@@ -125,11 +144,12 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
               <button
                 key={category}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
                   setSelectedCategory(category)
-                  setShowAll(false)
+                  setShowAll(defaultShowAll)
                 }}
-                className={`shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition-all duration-200 sm:px-4 sm:py-2 sm:text-sm ${
+                className={`relative shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition-colors duration-200 sm:px-4 sm:py-2 sm:text-sm ${
                   active
                     ? "border-[#00D4FF] bg-[#00D4FF]/15 text-[#00D4FF]"
                     : "border-white/10 bg-[#141F30]/70 text-[#9AA9BC] hover:border-[#00D4FF]/40 hover:text-[#F4F7FC]"
@@ -143,22 +163,19 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
 
         {/* Project Cards Grid */}
         <div className="mt-6 grid gap-4 sm:mt-8 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {visibleProjects.map((project, index) => (
-            <motion.article
+          {visibleProjects.map((project) => (
+            <article
               key={project.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-              className={`group flex h-full flex-col justify-between rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] transition-all duration-300 hover:border-[#00D4FF]/55 hover:shadow-[0_12px_36px_rgba(0,212,255,0.14)] ${
-                !showAll && index >= 2 ? "hidden sm:flex" : "flex"
-              }`}
+              className="group flex h-full flex-col justify-between rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00D4FF]/55 hover:shadow-[0_12px_36px_rgba(0,212,255,0.14)]"
             >
               <div>
                 {project.imageUrl ? (
                   <img
                     src={project.imageUrl}
                     alt={project.name}
+                    width={640}
+                    height={320}
+                    decoding="async"
                     className="h-28 w-full rounded-t-2xl border-b border-white/10 object-cover sm:h-40"
                     loading="lazy"
                   />
@@ -174,14 +191,14 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
                     <span className="rounded-md border border-[#3678FF]/35 bg-[#080D18] px-2.5 py-0.5 text-[10px] font-semibold text-[#00D4FF] sm:py-1 sm:text-[11px]">
                       {project.category}
                     </span>
-                    {project.isSampleTemplate && (
+                    {project.isConceptTrack && (
                       <span className="text-[10px] font-medium text-[#9AA9BC]/80 sm:text-[11px]">
-                        Sample Concept
+                        Concept Track
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-3 font-heading text-lg font-bold text-[#F4F7FC] group-hover:text-[#00D4FF] transition-colors sm:mt-4 sm:text-xl">
+                  <h3 className="mt-3 font-heading text-lg font-bold text-[#F4F7FC] transition-colors group-hover:text-[#00D4FF] sm:mt-4 sm:text-xl">
                     {project.name}
                   </h3>
 
@@ -212,7 +229,7 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
-            </motion.article>
+            </article>
           ))}
         </div>
 
@@ -232,95 +249,105 @@ export function ProjectsSection({ defaultShowAll = false }: { defaultShowAll?: b
       </div>
 
       {/* Project Detail Modal */}
-      {activeProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#080D18]/85 p-4 backdrop-blur-md"
-          onClick={() => setActiveProject(null)}
-        >
-          <div
-            className="relative w-full max-w-xl rounded-2xl border border-[#00D4FF]/35 bg-[#141F30] p-6 shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {activeProject && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: EASE_GENTLE }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#080D18]/85 p-4 backdrop-blur-md"
+            onClick={() => setActiveProject(null)}
           >
-            <button
-              type="button"
-              onClick={() => setActiveProject(null)}
-              aria-label="Close project details"
-              className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#101827] text-[#9AA9BC] transition-colors hover:border-[#00D4FF] hover:text-[#F4F7FC]"
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+              transition={{ duration: 0.22, ease: EASE_GENTLE }}
+              className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#00D4FF]/35 bg-[#141F30] p-6 shadow-2xl sm:p-8"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="flex flex-wrap items-center gap-2 pr-10">
-              <span className="rounded-md border border-[#00D4FF]/30 bg-[#080D18] px-2.5 py-1 text-xs font-semibold text-[#00D4FF]">
-                {activeProject.category}
-              </span>
-              <span className="font-mono text-xs text-[#9AA9BC]">
-                {activeProject.blueprintCode}
-              </span>
-            </div>
-
-            <h3
-              id="project-modal-title"
-              className="mt-4 font-heading text-2xl font-bold text-[#F4F7FC]"
-            >
-              {activeProject.name}
-            </h3>
-
-            <p className="mt-3 text-sm leading-relaxed text-[#9AA9BC] sm:text-base">
-              {activeProject.fullDescription}
-            </p>
-
-            <div className="mt-6">
-              <p className="text-xs font-semibold tracking-wider text-[#F4F7FC] uppercase">
-                Technology Stack
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {activeProject.techStack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-lg border border-[#3678FF]/30 bg-[#080D18] px-3 py-1 text-xs font-medium text-[#00D4FF]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-7 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row">
-              {activeProject.repoOrDocUrl ? (
-                <a
-                  href={activeProject.repoOrDocUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#3678FF] px-4 py-2.5 text-sm font-semibold text-[#080D18]"
-                >
-                  Open Documentation
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleCollaborate(activeProject.name)}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#3678FF] px-4 py-2.5 text-sm font-semibold text-[#080D18]"
-                >
-                  Build or Inquire With Us
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setActiveProject(null)}
-                className="rounded-xl border border-white/15 bg-[#101827] px-4 py-2.5 text-sm font-semibold text-[#F4F7FC] hover:border-[#00D4FF]/40"
+                aria-label="Close project details"
+                className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#101827] text-[#9AA9BC] transition-colors hover:border-[#00D4FF] hover:text-[#F4F7FC]"
               >
-                Close
+                <X className="h-4 w-4" />
               </button>
-            </div>
-          </div>
-        </div>
-      )}
+
+              <div className="flex flex-wrap items-center gap-2 pr-10">
+                <span className="rounded-md border border-[#00D4FF]/30 bg-[#080D18] px-2.5 py-1 text-xs font-semibold text-[#00D4FF]">
+                  {activeProject.category}
+                </span>
+                <span className="font-mono text-xs text-[#9AA9BC]">
+                  {activeProject.blueprintCode}
+                </span>
+              </div>
+
+              <h3
+                id="project-modal-title"
+                className="mt-4 font-heading text-2xl font-bold text-[#F4F7FC]"
+              >
+                {activeProject.name}
+              </h3>
+
+              <p className="mt-3 text-sm leading-relaxed text-[#9AA9BC] sm:text-base">
+                {activeProject.fullDescription}
+              </p>
+
+              <div className="mt-6">
+                <p className="text-xs font-semibold tracking-wider text-[#F4F7FC] uppercase">
+                  Technology Stack
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {activeProject.techStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-lg border border-[#3678FF]/30 bg-[#080D18] px-3 py-1 text-xs font-medium text-[#00D4FF]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row">
+                {activeProject.repoOrDocUrl ? (
+                  <a
+                    href={activeProject.repoOrDocUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#3678FF] px-4 py-2.5 text-sm font-semibold text-[#080D18]"
+                  >
+                    Open Documentation
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleCollaborate(activeProject.name)}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#3678FF] px-4 py-2.5 text-sm font-semibold text-[#080D18]"
+                  >
+                    Build or Inquire With Us
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActiveProject(null)}
+                  className="rounded-xl border border-white/15 bg-[#101827] px-4 py-2.5 text-sm font-semibold text-[#F4F7FC] hover:border-[#00D4FF]/40"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

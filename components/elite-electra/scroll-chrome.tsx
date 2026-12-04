@@ -1,69 +1,88 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "framer-motion"
 import { ArrowUp } from "lucide-react"
+import { EASE_GENTLE } from "./motion-primitives"
 
 export function ScrollChrome() {
   const prefersReducedMotion = useReducedMotion()
   const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
+  const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
     damping: 28,
     restDelta: 0.001,
   })
+  const progressValue = prefersReducedMotion ? scrollYProgress : smoothProgress
 
   const [showTop, setShowTop] = useState(false)
-  const [pointer, setPointer] = useState<{ x: number; y: number; visible: boolean }>({
-    x: -200,
-    y: -200,
-    visible: false,
-  })
+  const showTopRef = useRef(false)
+  const glowRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const onScroll = () => {
-      setShowTop(window.scrollY > 480)
+      const next = window.scrollY > 480
+      if (next !== showTopRef.current) {
+        showTopRef.current = next
+        setShowTop(next)
+      }
     }
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  // GPU-composited pointer glow on fine-pointer desktops without React re-renders
   useEffect(() => {
     if (prefersReducedMotion) return
+    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) {
+      return
+    }
 
     let rafId = 0
-    const updatePointer = (x: number, y: number) => {
-      if (rafId) cancelAnimationFrame(rafId)
-      rafId = requestAnimationFrame(() => {
-        setPointer({ x, y, visible: true })
-      })
+    let latestX = -360
+    let latestY = -360
+    let visible = false
+
+    const applyTransform = () => {
+      rafId = 0
+      const el = glowRef.current
+      if (!el) return
+      el.style.transform = `translate3d(${latestX - 180}px, ${latestY - 180}px, 0)`
+      el.style.opacity = visible ? "1" : "0"
+    }
+
+    const schedule = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyTransform)
+      }
     }
 
     const onPointerMove = (event: PointerEvent) => {
-      updatePointer(event.clientX, event.clientY)
+      if (event.pointerType !== "mouse") return
+      latestX = event.clientX
+      latestY = event.clientY
+      visible = true
+      schedule()
     }
-    const onPointerDown = (event: PointerEvent) => {
-      updatePointer(event.clientX, event.clientY)
-    }
-    const onTouchMove = (event: TouchEvent) => {
-      if (event.touches.length > 0) {
-        updatePointer(event.touches[0].clientX, event.touches[0].clientY)
-      }
-    }
+
     const onMouseLeave = () => {
-      setPointer((prev) => ({ ...prev, visible: false }))
+      visible = false
+      schedule()
     }
 
     window.addEventListener("pointermove", onPointerMove, { passive: true })
-    window.addEventListener("pointerdown", onPointerDown, { passive: true })
-    window.addEventListener("touchmove", onTouchMove, { passive: true })
     document.addEventListener("mouseleave", onMouseLeave)
+
     return () => {
-      if (rafId) cancelAnimationFrame(rafId)
+      if (rafId) window.cancelAnimationFrame(rafId)
       window.removeEventListener("pointermove", onPointerMove)
-      window.removeEventListener("pointerdown", onPointerDown)
-      window.removeEventListener("touchmove", onTouchMove)
       document.removeEventListener("mouseleave", onMouseLeave)
     }
   }, [prefersReducedMotion])
@@ -77,35 +96,75 @@ export function ScrollChrome() {
 
   return (
     <>
-      {/* Top Scroll Progress Bar */}
-      <motion.div
-        className="fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#3678FF] via-[#00D4FF] to-[#3678FF]"
-        style={{ scaleX }}
+      {/* Top Scroll Progress Rail */}
+      <div
+        className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-[2.5px] bg-white/[0.04]"
         aria-hidden="true"
-      />
+      >
+        <motion.div
+          className="h-full w-full origin-left bg-gradient-to-r from-[#3678FF] via-[#00D4FF] to-[#80E9FF] will-change-transform"
+          style={{ scaleX: progressValue }}
+        />
+      </div>
 
-      {/* Lightweight Ambient Pointer Glow (Desktop fine pointer only) */}
-      {!prefersReducedMotion && pointer.visible && (
+      {/* GPU-Composited Ambient Pointer Glow (Desktop fine pointer only) */}
+      {!prefersReducedMotion && (
         <div
-          className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300"
-          style={{
-            background: `radial-gradient(360px circle at ${pointer.x}px ${pointer.y}px, rgba(0, 212, 255, 0.045), transparent 70%)`,
-          }}
+          ref={glowRef}
           aria-hidden="true"
+          className="pointer-events-none fixed top-0 left-0 z-30 hidden h-[360px] w-[360px] rounded-full opacity-0 transition-opacity duration-200 will-change-transform md:block"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(0, 212, 255, 0.055) 0%, rgba(0, 212, 255, 0.015) 45%, transparent 72%)",
+          }}
         />
       )}
 
-      {/* Back to Top Button */}
-      <button
-        type="button"
-        onClick={scrollToTop}
-        aria-label="Back to top"
-        className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[#00D4FF]/35 bg-[#101827]/90 text-[#00D4FF] shadow-[0_0_24px_rgba(0,212,255,0.2)] backdrop-blur-md transition-all duration-300 hover:border-[#00D4FF] hover:bg-[#141F30] hover:text-[#F4F7FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] ${
-          showTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-        }`}
-      >
-        <ArrowUp className="h-4 w-4" />
-      </button>
+      {/* Back to Top Button with Circular Scroll Progress Ring */}
+      <AnimatePresence>
+        {showTop && (
+          <motion.button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.94 }}
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+            transition={{ duration: 0.2, ease: EASE_GENTLE }}
+            className="fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-[#101827]/95 text-[#00D4FF] shadow-[0_6px_24px_rgba(0,212,255,0.22)] transition-colors duration-200 hover:bg-[#141F30] hover:text-[#F4F7FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
+          >
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+              viewBox="0 0 44 44"
+              aria-hidden="true"
+            >
+              <circle
+                cx="22"
+                cy="22"
+                r="20"
+                fill="none"
+                stroke="rgba(0, 212, 255, 0.2)"
+                strokeWidth="1.5"
+              />
+              <motion.circle
+                cx="22"
+                cy="22"
+                r="20"
+                fill="none"
+                stroke="#00D4FF"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                style={{
+                  pathLength: progressValue,
+                }}
+              />
+            </svg>
+            <ArrowUp className="relative z-10 h-4 w-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </>
   )
 }

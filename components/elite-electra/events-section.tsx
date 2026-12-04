@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { motion, useReducedMotion } from "framer-motion"
 import { ArrowUpRight, Calendar, MapPin, Radio } from "lucide-react"
 import {
   clubEvents,
@@ -14,7 +13,6 @@ import { navigateToContactWithSubject } from "./navbar"
 
 export function EventsSection({ defaultShowAll = false }: { defaultShowAll?: boolean } = {}) {
   const router = useRouter()
-  const prefersReducedMotion = useReducedMotion()
   const [selectedCategory, setSelectedCategory] = useState<"All" | EventCategory>("All")
   const [showAllMobile, setShowAllMobile] = useState(defaultShowAll)
 
@@ -61,11 +59,12 @@ export function EventsSection({ defaultShowAll = false }: { defaultShowAll?: boo
               <button
                 key={category}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
                   setSelectedCategory(category)
-                  setShowAllMobile(false)
+                  setShowAllMobile(defaultShowAll)
                 }}
-                className={`shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 sm:py-2 sm:text-sm ${
+                className={`shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 sm:py-2 sm:text-sm ${
                   active
                     ? "border-[#00D4FF] bg-[#00D4FF]/15 text-[#00D4FF]"
                     : "border-white/10 bg-[#101827] text-[#9AA9BC] hover:border-[#00D4FF]/40 hover:text-[#F4F7FC]"
@@ -80,13 +79,9 @@ export function EventsSection({ defaultShowAll = false }: { defaultShowAll?: boo
         {/* Events Grid */}
         <div className="mt-6 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredEvents.map((eventItem, index) => (
-            <motion.article
+            <article
               key={eventItem.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-              className={`group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] transition-all duration-300 hover:border-[#00D4FF]/55 hover:shadow-[0_12px_32px_rgba(0,212,255,0.12)] ${
+              className={`group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#00D4FF]/15 bg-[#141F30] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00D4FF]/55 hover:shadow-[0_12px_32px_rgba(0,212,255,0.12)] ${
                 !showAllMobile && index >= 3 ? "hidden sm:flex" : "flex"
               }`}
             >
@@ -95,6 +90,9 @@ export function EventsSection({ defaultShowAll = false }: { defaultShowAll?: boo
                   <img
                     src={eventItem.imageUrl}
                     alt={eventItem.title}
+                    width={640}
+                    height={320}
+                    decoding="async"
                     className="h-32 w-full border-b border-white/10 object-cover sm:h-40"
                     loading="lazy"
                   />
@@ -140,7 +138,7 @@ export function EventsSection({ defaultShowAll = false }: { defaultShowAll?: boo
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
-            </motion.article>
+            </article>
           ))}
         </div>
 

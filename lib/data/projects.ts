@@ -1,10 +1,9 @@
 /**
  * PROJECTS DATA FILE
  * ------------------
- * NOTE: Entries marked `isSampleTemplate: true` are illustrative engineering
- * concept templates to demonstrate layout and structure. Replace them with
- * verified Elite Electra student projects, repository links, and photos as
- * club builds are documented.
+ * Illustrative engineering concept tracks demonstrating club build domains.
+ * Replace or extend entries with verified Elite Electra student projects,
+ * repository links, and hardware photographs as club builds are published.
  */
 
 export type ProjectCategory =
@@ -24,7 +23,7 @@ export interface ClubProject {
   accentVariant: "cyan" | "blue"
   imageUrl: string | null
   repoOrDocUrl: string | null
-  isSampleTemplate: boolean
+  isConceptTrack: boolean
 }
 
 export const projectCategories: ("All" | ProjectCategory)[] = [
@@ -37,93 +36,93 @@ export const projectCategories: ("All" | ProjectCategory)[] = [
 
 export const clubProjects: ClubProject[] = [
   {
-    id: "sample-smart-energy-meter",
+    id: "smart-campus-energy-monitor",
     name: "Smart Campus Energy Monitor",
     category: "Embedded & IoT",
     shortDescription:
-      "Sample concept: Real-time voltage, current, and power factor telemetry node built around ESP32 and hall-effect sensing.",
+      "Real-time voltage, current, and power factor telemetry node built around ESP32 and hall-effect sensing.",
     fullDescription:
-      "Sample project template illustrating how an Elite Electra team can measure AC load profiles, detect power factor drops, and stream live telemetry to a lightweight campus dashboard. Replace with actual club project details and hardware photos.",
+      "Concept architecture illustrating how an Elite Electra build team measures AC load profiles, detects power factor drops, and streams live telemetry to a lightweight campus dashboard.",
     techStack: ["ESP32", "ZMPT101B", "ACS712", "MQTT"],
-    blueprintCode: "PRJ-01 // TEMPLATE",
+    blueprintCode: "PRJ-01 // IOT",
     accentVariant: "cyan",
     imageUrl: null,
     repoOrDocUrl: null,
-    isSampleTemplate: true,
+    isConceptTrack: true,
   },
   {
-    id: "sample-solar-mppt-controller",
+    id: "dual-axis-solar-mppt",
     name: "Dual-Axis Solar MPPT Tracker",
     category: "Power & Renewable",
     shortDescription:
-      "Sample concept: Buck-converter charge controller with Perturb & Observe MPPT and closed-loop photovoltaic sun tracking.",
+      "Buck-converter charge controller with Perturb & Observe MPPT and closed-loop photovoltaic sun tracking.",
     fullDescription:
-      "Sample project template showcasing a renewable energy build combining DC-DC power conversion, LDR array sensing, and microcontroller-driven servo positioning. Replace with verified specifications once built by club members.",
+      "Concept architecture combining DC-DC power conversion, LDR array sensing, and microcontroller-driven servo positioning to maximize photovoltaic energy harvesting.",
     techStack: ["Power Electronics", "MPPT", "Arduino", "DC-DC Buck"],
-    blueprintCode: "PRJ-02 // TEMPLATE",
+    blueprintCode: "PRJ-02 // POWER",
     accentVariant: "blue",
     imageUrl: null,
     repoOrDocUrl: null,
-    isSampleTemplate: true,
+    isConceptTrack: true,
   },
   {
-    id: "sample-pid-rover",
+    id: "pid-autonomous-rover",
     name: "PID Autonomous Line & Obstacle Rover",
     category: "Robotics & Control",
     shortDescription:
-      "Sample concept: High-speed differential-drive chassis using IR array PID control and ultrasonic obstacle avoidance.",
+      "High-speed differential-drive chassis using IR array PID control and ultrasonic obstacle avoidance.",
     fullDescription:
-      "Sample project template representing robotics and control systems work—tuned PID feedback loops, H-bridge motor drivers, and sensor fusion for competition tracks. Replace with actual club rover photos and competition notes.",
+      "Concept architecture for robotics and control systems—tuned PID feedback loops, H-bridge motor drivers, and sensor fusion engineered for campus competition tracks.",
     techStack: ["STM32 / Arduino", "PID Control", "Motor Drivers", "Ultrasonic"],
-    blueprintCode: "PRJ-03 // TEMPLATE",
+    blueprintCode: "PRJ-03 // ROBOTICS",
     accentVariant: "cyan",
     imageUrl: null,
     repoOrDocUrl: null,
-    isSampleTemplate: true,
+    isConceptTrack: true,
   },
   {
-    id: "sample-bms-protection-pcb",
+    id: "bms-protection-pcb",
     name: "4S Li-Ion Protection & Telemetry PCB",
     category: "Circuit & PCB",
     shortDescription:
-      "Sample concept: Custom 2-layer KiCad battery management board with cell balancing, overcurrent cutoff, and thermal sensing.",
+      "Custom 2-layer KiCad battery management board with cell balancing, overcurrent cutoff, and thermal sensing.",
     fullDescription:
-      "Sample project template for PCB design & hardware validation, covering schematic capture, trace-width sizing for high-current paths, and thermistor fault protection. Replace with verified Gerber renders and test results.",
+      "Concept architecture for hardware PCB design and validation, covering schematic capture, high-current trace sizing, MOSFET switching, and thermistor fault protection.",
     techStack: ["KiCad", "Analog Front-End", "MOSFET Switching", "NTC Sensing"],
-    blueprintCode: "PRJ-04 // TEMPLATE",
+    blueprintCode: "PRJ-04 // PCB",
     accentVariant: "blue",
     imageUrl: null,
     repoOrDocUrl: null,
-    isSampleTemplate: true,
+    isConceptTrack: true,
   },
   {
-    id: "sample-fault-detection-relay",
+    id: "overcurrent-relay-lab",
     name: "Microcontroller Overcurrent Relay Lab",
     category: "Power & Renewable",
     shortDescription:
-      "Sample concept: Digital protection relay prototype simulating inverse-time tripping curves for laboratory distribution feeders.",
+      "Digital protection relay prototype simulating inverse-time tripping curves for laboratory distribution feeders.",
     fullDescription:
-      "Sample project template bridging classical electrical protection engineering with embedded C firmware for fast fault isolation and OLED trip-curve readout. Replace with actual lab demonstration records.",
+      "Concept architecture bridging classical electrical protection engineering with embedded C firmware for fast fault isolation and OLED trip-curve readout.",
     techStack: ["Current Transformer", "Op-Amp Conditioning", "Embedded C", "OLED"],
-    blueprintCode: "PRJ-05 // TEMPLATE",
+    blueprintCode: "PRJ-05 // GRID",
     accentVariant: "cyan",
     imageUrl: null,
     repoOrDocUrl: null,
-    isSampleTemplate: true,
+    isConceptTrack: true,
   },
   {
-    id: "sample-predictive-motor-node",
+    id: "edge-motor-health-node",
     name: "Edge Vibration & Motor Health Sensor",
     category: "Embedded & IoT",
     shortDescription:
-      "Sample concept: Compact MEMS accelerometer and temperature monitor for detecting induction motor bearing anomalies.",
+      "Compact MEMS accelerometer and temperature monitor for detecting induction motor bearing anomalies.",
     fullDescription:
-      "Sample project template combining electrical machines diagnostics with lightweight FFT frequency-band classification on microcontroller hardware. Replace with verified club research outcomes.",
+      "Concept architecture combining electrical machine diagnostics with lightweight FFT frequency-band classification on microcontroller hardware.",
     techStack: ["ESP32", "MPU6050", "FFT Analysis", "Edge Diagnostics"],
-    blueprintCode: "PRJ-06 // TEMPLATE",
+    blueprintCode: "PRJ-06 // EDGE",
     accentVariant: "blue",
     imageUrl: null,
     repoOrDocUrl: null,
-    isSampleTemplate: true,
+    isConceptTrack: true,
   },
 ]

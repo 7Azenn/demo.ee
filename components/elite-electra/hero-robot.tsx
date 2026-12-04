@@ -2,9 +2,10 @@
 
 import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import type { Application, SPEObject } from "@splinetool/runtime"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Cpu } from "lucide-react"
+import { EASE_GENTLE } from "./motion-primitives"
 
-// Preserve the exact Spline 3D robot asset from the original reference site
 const ORIGINAL_ROBOT_SCENE =
   "https://prod.spline.design/UbM7F-HZcyTbZ4y3/scene.splinecode"
 
@@ -54,12 +55,15 @@ function RobotFallback({ message }: { message: string }) {
 }
 
 export function HeroRobot() {
+  const prefersReducedMotion = useReducedMotion()
   const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null)
   const [loaded, setLoaded] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [stageVisible, setStageVisible] = useState(true)
 
   const stageRef = useRef<HTMLDivElement | null>(null)
   const splineRef = useRef<Application | null>(null)
+  const isVisibleRef = useRef(true)
+  const lastSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 })
   const botBaseRef = useRef<{
     scale: { x: number; y: number; z: number }
     pos: { x: number; y: number; z: number }
@@ -68,6 +72,23 @@ export function HeroRobot() {
   const chassisUuidsRef = useRef<Set<string>>(new Set())
   const visorUuidRef = useRef<string | null>(null)
   const extraLightsRef = useRef<{ key?: SPEObject; rim?: SPEObject }>({})
+
+  const syncPlaybackState = useCallback(() => {
+    const app = splineRef.current
+    if (!app) return
+    const shouldPlay = isVisibleRef.current && !document.hidden
+    try {
+      if (shouldPlay) {
+        if (app.isStopped && typeof app.play === "function") {
+          app.play()
+        }
+      } else if (!app.isStopped && typeof app.stop === "function") {
+        app.stop()
+      }
+    } catch {
+      // Ignore runtime pause/resume errors gracefully
+    }
+  }, [])
 
   const applyResponsiveFraming = useCallback((splineApp: Application) => {
     try {
@@ -86,6 +107,7 @@ export function HeroRobot() {
         let yOffset = 10
 
         if (rect && rect.width > 0 && rect.height > 0) {
+          lastSizeRef.current = { w: rect.width, h: rect.height }
           if (width < 640) {
             const fit = Math.min(rect.width / 235, rect.height / 300)
             factor = Math.max(0.66, Math.min(0.8, fit))
@@ -189,61 +211,103 @@ export function HeroRobot() {
     } catch {
       setWebglAvailable(false)
     }
+
+    return () => {
+      splineRef.current = null
+    }
   }, [])
 
+  // Pause 3D WebGL loop when stage scrolls off-screen or browser tab is hidden
   useEffect(() => {
+    const el = stageRef.current
+    if (!el || typeof IntersectionObserver === "undefined") return
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        const nextVisible = Boolean(entry?.isIntersecting)
+        isVisibleRef.current = nextVisible
+        setStageVisible(nextVisible)
+        syncPlaybackState()
+      },
+      { rootMargin: "120px 0px" },
+    )
+
+    io.observe(el)
+    const onVisibilityChange = () => syncPlaybackState()
+    document.addEventListener("visibilitychange", onVisibilityChange)
+
+    return () => {
+      io.disconnect()
+      document.removeEventListener("visibilitychange", onVisibilityChange)
+    }
+  }, [syncPlaybackState])
+
+  // Reframe only on meaningful container size changes (avoids mobile scroll/URL-bar jitter)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || typeof ResizeObserver === "undefined") return
+
     let timerId = 0
-    const scheduleFraming = () => {
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect
+      if (!rect) return
+      const dw = Math.abs(rect.width - lastSizeRef.current.w)
+      const dh = Math.abs(rect.height - lastSizeRef.current.h)
+      if (dw < 4 && dh < 4) return
+
       window.clearTimeout(timerId)
       timerId = window.setTimeout(() => {
         if (splineRef.current) {
           applyResponsiveFraming(splineRef.current)
         }
-      }, 100)
-    }
+      }, 120)
+    })
 
-    const observer =
-      typeof ResizeObserver !== "undefined" && stageRef.current
-        ? new ResizeObserver(scheduleFraming)
-        : null
-    if (observer && stageRef.current) {
-      observer.observe(stageRef.current)
-    }
-    window.addEventListener("resize", scheduleFraming, { passive: true })
-
+    observer.observe(el)
     return () => {
       window.clearTimeout(timerId)
-      observer?.disconnect()
-      window.removeEventListener("resize", scheduleFraming)
+      observer.disconnect()
     }
   }, [applyResponsiveFraming])
 
-  // Forward mobile touch/drag anywhere on the website so the 3D robot tracks touch globally
+  // Throttled touch forwarding directly to Spline canvas while hero is visible
   useEffect(() => {
-    let forwarding = false
-    const forwardTouchToRobot = (event: TouchEvent) => {
-      if (forwarding || event.touches.length === 0) return
+    let rafId = 0
+    let pendingX = 0
+    let pendingY = 0
+
+    const dispatchTouch = () => {
+      rafId = 0
+      const canvas = splineRef.current?.canvas
+      if (!canvas || !isVisibleRef.current) return
+      canvas.dispatchEvent(
+        new MouseEvent("mousemove", {
+          clientX: pendingX,
+          clientY: pendingY,
+          bubbles: false,
+        }),
+      )
+    }
+
+    const onTouch = (event: TouchEvent) => {
+      if (!isVisibleRef.current || !splineRef.current?.canvas || event.touches.length === 0) {
+        return
+      }
       const touch = event.touches[0]
-      const target = splineRef.current?.canvas ?? window
-      forwarding = true
-      try {
-        target.dispatchEvent(
-          new MouseEvent("mousemove", {
-            clientX: touch.clientX,
-            clientY: touch.clientY,
-            bubbles: true,
-          }),
-        )
-      } finally {
-        forwarding = false
+      pendingX = touch.clientX
+      pendingY = touch.clientY
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(dispatchTouch)
       }
     }
 
-    window.addEventListener("touchstart", forwardTouchToRobot, { passive: true })
-    window.addEventListener("touchmove", forwardTouchToRobot, { passive: true })
+    window.addEventListener("touchstart", onTouch, { passive: true })
+    window.addEventListener("touchmove", onTouch, { passive: true })
     return () => {
-      window.removeEventListener("touchstart", forwardTouchToRobot)
-      window.removeEventListener("touchmove", forwardTouchToRobot)
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener("touchstart", onTouch)
+      window.removeEventListener("touchmove", onTouch)
     }
   }, [])
 
@@ -256,7 +320,7 @@ export function HeroRobot() {
     } catch {
       // ignore if global events method unavailable
     }
-    applyResponsiveFraming(splineApp)
+
     classifyOriginalParts(splineApp)
 
     try {
@@ -284,8 +348,9 @@ export function HeroRobot() {
     }
 
     applyCyberCyanFinish(splineApp)
+    applyResponsiveFraming(splineApp)
     setLoaded(true)
-    window.setTimeout(() => applyResponsiveFraming(splineApp), 100)
+    syncPlaybackState()
   }
 
   return (
@@ -293,28 +358,36 @@ export function HeroRobot() {
       ref={stageRef}
       className="relative mx-auto flex h-[305px] w-full max-w-[680px] items-center justify-center sm:h-[460px] lg:h-[620px] xl:h-[660px]"
     >
-      {/* Classy Atmospheric Radial Studio Lighting */}
+      {/* GPU-friendly Atmospheric Radial Studio Lighting (no expensive CSS blur filter) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2 sm:inset-4 rounded-full bg-[radial-gradient(circle_at_50%_46%,rgba(0,212,255,0.26)_0%,rgba(54,120,255,0.12)_42%,transparent_72%)] blur-2xl"
+        className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_46%,rgba(0,212,255,0.22)_0%,rgba(54,120,255,0.1)_42%,transparent_72%)]"
       />
 
       {/* Delicate Concentric Orbital Arcs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        className={`pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden transition-opacity duration-500 ${
+          loaded ? "opacity-100" : "opacity-65"
+        }`}
       >
         <div className="h-[172px] w-[172px] rounded-full border border-[#00D4FF]/16 sm:h-[360px] sm:w-[360px] lg:h-[520px] lg:w-[520px]" />
-        <div className="absolute h-[136px] w-[136px] rounded-full border border-dashed border-[#3678FF]/24 sm:h-[290px] sm:w-[290px] lg:h-[430px] lg:w-[430px]" />
+        <div
+          className={`absolute h-[136px] w-[136px] rounded-full border border-dashed border-[#3678FF]/24 sm:h-[290px] sm:w-[290px] lg:h-[430px] lg:w-[430px] ${
+            !prefersReducedMotion && stageVisible ? "animate-orbit-slow" : ""
+          }`}
+        />
       </div>
 
       {/* 3D Robot Canvas Stage */}
       <div className="robot-stage-mask relative z-10 h-full w-full overflow-hidden rounded-2xl">
-        {webglAvailable === false || failed ? (
+        {webglAvailable === false ? (
           <RobotFallback message="3D WebGL view is unavailable on this device or network. Explore our domains and engineering builds below." />
         ) : webglAvailable === null ? (
           <div className="flex h-full w-full items-center justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#00D4FF]/25 border-t-[#00D4FF]" />
+            <div className="h-1 w-28 overflow-hidden rounded-full bg-[#141F30]">
+              <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#3678FF] to-[#00D4FF]" />
+            </div>
           </div>
         ) : (
           <WebGLErrorBoundary
@@ -322,22 +395,44 @@ export function HeroRobot() {
               <RobotFallback message="3D WebGL view encountered an error on this browser. Explore our technical domains below." />
             }
           >
-            {!loaded && (
-              <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5 bg-[#080D18]/45 backdrop-blur-[2px]">
-                <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#00D4FF]/20 border-t-[#00D4FF]" />
-                <span className="font-heading text-[10px] tracking-[0.22em] text-[#9AA9BC] uppercase">
-                  Initializing Unit
-                </span>
-              </div>
-            )}
-            <Suspense fallback={null}>
-              <Spline
-                scene={ORIGINAL_ROBOT_SCENE}
-                onLoad={handleLoad}
-                onError={() => setFailed(true)}
-                className="h-full w-full"
-              />
-            </Suspense>
+            <AnimatePresence>
+              {!loaded && (
+                <motion.div
+                  initial={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.3, ease: EASE_GENTLE } }}
+                  className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#080D18]/45"
+                >
+                  <div className="h-[2.5px] w-36 overflow-hidden rounded-full bg-[#141F30] ring-1 ring-white/5">
+                    <motion.div
+                      initial={{ x: "-60%" }}
+                      animate={prefersReducedMotion ? { x: "0%" } : { x: ["-60%", "110%"] }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { duration: 1.35, repeat: Infinity, ease: "easeInOut" }
+                      }
+                      className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#00D4FF] to-[#3678FF]"
+                    />
+                  </div>
+                  <span className="font-heading text-[10px] tracking-[0.22em] text-[#9AA9BC] uppercase">
+                    Initializing Unit
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <div
+              className={`h-full w-full transition-opacity duration-500 ${
+                loaded ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <Suspense fallback={null}>
+                <Spline
+                  scene={ORIGINAL_ROBOT_SCENE}
+                  onLoad={handleLoad}
+                  className="h-full w-full"
+                />
+              </Suspense>
+            </div>
           </WebGLErrorBoundary>
         )}
       </div>

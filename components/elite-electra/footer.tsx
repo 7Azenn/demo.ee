@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Instagram, Linkedin, Mail } from "lucide-react"
+import { Instagram, Linkedin, Mail, Phone } from "lucide-react"
 import { siteConfig } from "@/lib/data/site-config"
 import { BrandLogo } from "./brand-logo"
 
@@ -8,11 +8,16 @@ export function Footer() {
 
   return (
     <footer className="border-t border-[#00D4FF]/15 bg-[#080D18] pt-10 pb-20 sm:py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:gap-10 md:grid-cols-12">
           {/* Brand & Tagline */}
           <div className="md:col-span-5">
-            <BrandLogo size="md" showSubtitle />
+            <Link
+              href="/"
+              className="inline-flex rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
+            >
+              <BrandLogo size="md" showSubtitle />
+            </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#9AA9BC] sm:mt-4">
               {siteConfig.tagline}
             </p>
@@ -21,11 +26,11 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Quick Navigation (shown on tablet/desktop; mobile uses hamburger menu) */}
-          <div className="hidden sm:block md:col-span-3">
-            <h3 className="font-heading text-xs font-semibold tracking-[0.18em] text-[#F4F7FC] uppercase">
+          {/* Quick Navigation (visible across mobile & desktop for UX and SEO) */}
+          <nav aria-label="Footer navigation" className="md:col-span-3">
+            <h2 className="font-heading text-xs font-semibold tracking-[0.18em] text-[#F4F7FC] uppercase">
               Navigation
-            </h3>
+            </h2>
             <ul className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
               {siteConfig.navLinks.map((link) => (
                 <li key={link.id}>
@@ -38,13 +43,13 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* College Identity & Links */}
           <div className="md:col-span-4">
-            <h3 className="font-heading text-xs font-semibold tracking-[0.18em] text-[#F4F7FC] uppercase">
+            <h2 className="font-heading text-xs font-semibold tracking-[0.18em] text-[#F4F7FC] uppercase">
               Institution &amp; Connect
-            </h3>
+            </h2>
             <p className="mt-4 text-sm font-medium text-[#F4F7FC]">
               {siteConfig.department}
             </p>
@@ -57,14 +62,24 @@ export function Footer() {
 
             <div className="mt-5 flex items-center gap-3">
               <a
-                href={`mailto:${siteConfig.contact.emailPlaceholder}`}
+                href={`mailto:${siteConfig.contact.email}`}
                 aria-label="Email Elite Electra"
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#101827] text-[#9AA9BC] transition-colors hover:border-[#00D4FF] hover:text-[#00D4FF]"
               >
                 <Mail className="h-4 w-4" />
               </a>
 
-              {siteConfig.socials.instagram.href ? (
+              {siteConfig.contact.phone && (
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`}
+                  aria-label="Call Elite Electra"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#101827] text-[#9AA9BC] transition-colors hover:border-[#00D4FF] hover:text-[#00D4FF]"
+                >
+                  <Phone className="h-4 w-4" />
+                </a>
+              )}
+
+              {siteConfig.socials.instagram.href && (
                 <a
                   href={siteConfig.socials.instagram.href}
                   target="_blank"
@@ -74,16 +89,9 @@ export function Footer() {
                 >
                   <Instagram className="h-4 w-4" />
                 </a>
-              ) : (
-                <span
-                  title={siteConfig.socials.instagram.placeholderHandle}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#101827]/50 text-[#9AA9BC]/50"
-                >
-                  <Instagram className="h-4 w-4" />
-                </span>
               )}
 
-              {siteConfig.socials.linkedin.href ? (
+              {siteConfig.socials.linkedin.href && (
                 <a
                   href={siteConfig.socials.linkedin.href}
                   target="_blank"
@@ -93,13 +101,6 @@ export function Footer() {
                 >
                   <Linkedin className="h-4 w-4" />
                 </a>
-              ) : (
-                <span
-                  title={siteConfig.socials.linkedin.placeholderHandle}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#101827]/50 text-[#9AA9BC]/50"
-                >
-                  <Linkedin className="h-4 w-4" />
-                </span>
               )}
             </div>
           </div>
