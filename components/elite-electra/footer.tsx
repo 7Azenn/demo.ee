@@ -14,12 +14,13 @@ export function Footer() {
           <div className="md:col-span-5">
             <Link
               href="/"
-              className="inline-flex rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
+              className="inline-flex max-w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
             >
               <BrandLogo size="md" showSubtitle />
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#9AA9BC] sm:mt-4">
-              {siteConfig.tagline}
+              {siteConfig.department} student club at {siteConfig.institutionShort},{" "}
+              {siteConfig.location}.
             </p>
             <p className="mt-1.5 text-xs font-medium text-[#00D4FF] sm:mt-2">
               {siteConfig.footerMotto}

@@ -73,23 +73,6 @@ export function HeroRobot() {
   const visorUuidRef = useRef<string | null>(null)
   const extraLightsRef = useRef<{ key?: SPEObject; rim?: SPEObject }>({})
 
-  const syncPlaybackState = useCallback(() => {
-    const app = splineRef.current
-    if (!app) return
-    const shouldPlay = isVisibleRef.current && !document.hidden
-    try {
-      if (shouldPlay) {
-        if (app.isStopped && typeof app.play === "function") {
-          app.play()
-        }
-      } else if (!app.isStopped && typeof app.stop === "function") {
-        app.stop()
-      }
-    } catch {
-      // Ignore runtime pause/resume errors gracefully
-    }
-  }, [])
-
   const applyResponsiveFraming = useCallback((splineApp: Application) => {
     try {
       const bot = splineApp.findObjectByName("Bot")
@@ -217,7 +200,8 @@ export function HeroRobot() {
     }
   }, [])
 
-  // Pause 3D WebGL loop when stage scrolls off-screen or browser tab is hidden
+  // Track stage visibility to pause decorative ring & touch forwarding off-screen
+  // (Avoids calling spline.stop()/play(), which replays the Spline camera intro zoom animation)
   useEffect(() => {
     const el = stageRef.current
     if (!el || typeof IntersectionObserver === "undefined") return
@@ -228,20 +212,16 @@ export function HeroRobot() {
         const nextVisible = Boolean(entry?.isIntersecting)
         isVisibleRef.current = nextVisible
         setStageVisible(nextVisible)
-        syncPlaybackState()
       },
       { rootMargin: "120px 0px" },
     )
 
     io.observe(el)
-    const onVisibilityChange = () => syncPlaybackState()
-    document.addEventListener("visibilitychange", onVisibilityChange)
 
     return () => {
       io.disconnect()
-      document.removeEventListener("visibilitychange", onVisibilityChange)
     }
-  }, [syncPlaybackState])
+  }, [])
 
   // Reframe only on meaningful container size changes (avoids mobile scroll/URL-bar jitter)
   useEffect(() => {
@@ -317,8 +297,15 @@ export function HeroRobot() {
       if (typeof splineApp.setGlobalEvents === "function") {
         splineApp.setGlobalEvents(true)
       }
+      const controls = (splineApp as unknown as {
+        controls?: { enableZoom?: boolean; enablePan?: boolean }
+      }).controls
+      if (controls) {
+        controls.enableZoom = false
+        controls.enablePan = false
+      }
     } catch {
-      // ignore if global events method unavailable
+      // ignore if global events or controls unavailable
     }
 
     classifyOriginalParts(splineApp)
@@ -350,7 +337,6 @@ export function HeroRobot() {
     applyCyberCyanFinish(splineApp)
     applyResponsiveFraming(splineApp)
     setLoaded(true)
-    syncPlaybackState()
   }
 
   return (
